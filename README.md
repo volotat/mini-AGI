@@ -20,7 +20,7 @@ The "final" weights are **not published yet**. The run is still reading its firs
 
 ![training progress](assets/training_progress.png)
 
-*Every sample round of the run to date: 6,988.8M characters over 5,919 evaluations; held-out from before the [in-flight corrections](memory/corrections.md) is drawn moved onto today's level.*
+*Every sample round of the run to date: 7,604.5M characters over 5,919 evaluations; held-out from before the [in-flight corrections](memory/corrections.md) is drawn moved onto today's level.*
 
 </details>
 
@@ -380,25 +380,25 @@ Held-out is read as whole blocks of 4,096 characters spread evenly over everythi
 There is a second variance underneath these figures. The same configuration run twice lands about 0.014 apart, because the expert dispatch is not deterministic on CUDA. **Treat about 0.03 as the threshold for a real difference**, not the error bar printed beside one score.
 
 <!-- auto:benchmarks -->
-**Where the model is** (6,988.8M characters read, 424 experts; held-out measured on the model as it stands, on 30 blocks of 4,096 characters spread over all of each subject):
+**Where the model is** (7,604.5M characters read, 424 experts; held-out measured on the model as it stands, on 30 blocks of 4,096 characters spread over all of each subject):
 
 | | nats/char | bits/byte |
 |---|---|---|
-| **held-out, all 8 subjects** | **0.5500** ± 0.0115 | **0.7935** |
+| **held-out, all 8 subjects** | **0.5480** ± 0.0113 | **0.7906** |
 | train | 0.5878 | 0.8480 |
 
 **Held-out loss per subject:**
 
 | Subject | nats/char | bits/byte |
 |---|---|---|
-| `chess` | 0.372 | 0.537 |
+| `chess` | 0.374 | 0.540 |
 | `chat` | 0.439 | 0.633 |
-| `stories` | 0.447 | 0.645 |
-| `code` | 0.449 | 0.648 |
-| `reasoning` | 0.529 | 0.763 |
-| `arithmetic` | 0.624 | 0.900 |
-| `chat_hermes` | 0.727 | 1.049 |
-| `wikipedia` | 0.811 | 1.170 |
+| `code` | 0.447 | 0.645 |
+| `stories` | 0.448 | 0.646 |
+| `reasoning` | 0.532 | 0.768 |
+| `arithmetic` | 0.618 | 0.892 |
+| `chat_hermes` | 0.720 | 1.039 |
+| `wikipedia` | 0.806 | 1.163 |
 <!-- /auto:benchmarks -->
 
 ### enwik9 against published models
@@ -503,13 +503,13 @@ Everything purple on this chart is **bits-per-byte on the PG19 test split** - on
 
 The green squares are this model on **enwik9**, the set the enwik9 table above compares it with published models on: Wikipedia, which it trains on, though never on these pages. It scores **1.259 BPB** there after 4.58B characters. The dotted line carries it on to one pass of the corpus at the rate enwik9 itself improved at between its 9 measurements (α 0.070), where it reaches **1.21**. The hollow green circle far to the right is Llama-3.2-1B, the only model in that table whose training data is published: 0.68 after about 36 TB - about 7,900 times what this model has read, scored on 2,048 tokens, about 8 KB, at a time. The rest are not drawn, because how much they read was never published.
 
-The red line is the fitted power law on this model's own held-out, `L ∝ D^-0.164` with R² 0.94 over every point past the warmup - between Kaplan's 0.095 and Chinchilla's 0.28, and it has held for more than a decade of data. How steep it looks depends on where the fit starts, and the band on the chart spans that range.
+The red line is the fitted power law on this model's own held-out, `L ∝ D^-0.161` with R² 0.94 over every point past the warmup - between Kaplan's 0.095 and Chinchilla's 0.28, and it has held for more than a decade of data. How steep it looks depends on where the fit starts, and the band on the chart spans that range.
 
-Read straight off that trend, on this model's own mixture. It has read 6.99B characters so far, in about 59 days of running. The days below assume the pace of the last 2 days of it: 1,567 characters a second on the wall clock, held-out checks and rounds of samples included, because the reading waits for them.
+Read straight off that trend, on this model's own mixture. It has read 7.60B characters so far, in about 63 days of running. The days below assume the pace of the last 4 days of it: 1,671 characters a second on the wall clock, held-out checks and rounds of samples included, because the reading waits for them.
 
-| held-out | total data read | further reading | days from here at ~1,567 char/s |
+| held-out | total data read | further reading | days from here at ~1,671 char/s |
 |---|---|---|---|
-| **0.78 BPB** | 8.04B | +1.05B | **~8** |
+| **0.78 BPB** | 8.04B | +0.43B | **~3** |
 
 The right panel shows which subjects are still moving. chat, code, reasoning, stories are the steep ones; arithmetic and wikipedia have the shallowest slopes.
 <!-- /auto:scaling -->
@@ -693,7 +693,7 @@ Byte level - vocabulary 265: the 256 byte values plus 9 structural markers (`<th
 | paging | 32 experts resident on the card; the rest live on disk |
 
 <!-- auto:params -->
-The parameter count moves, because the pool grows and prunes itself while training. `python3 -m minagi.store weights` prints what it is now. At step 3,412,848:
+The parameter count moves, because the pool grows and prunes itself while training. `python3 -m minagi.store weights` prints what it is now. At step 3,713,481:
 
 ```
 core        8.27M  embeddings, attention, norms, adapter, halting head
