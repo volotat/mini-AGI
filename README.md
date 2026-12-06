@@ -3,7 +3,7 @@
 mini-AGI - is a **continual learning** byte-level language model that assembles its own architecture, trains from scratch on a single 8 GB VRAM GPU, and keeps learning from everything it reads.
 It stores its weights as ordinary files on disk and pages them onto the card as it needs them, so the parameter count is bounded by free disk space rather than by VRAM. It grows new capacity while training when it runs short, prunes what nothing asks for, and reads through exactly the same code path it serves on. Targeted at a PC or laptop with at least a 6 GB VRAM GPU on the board. 
 
-**NOTE: as of now this is a small toy-level model.** Do not expect a frontier level capabilities. This is rather a small experiment to show, that continual learning from the single stream of data without catastrophic forgetting is possible. Furthermore it is possible on a modest hardware. Which means that almost everyone could train their own version of the model (or simply continue training this one) exactly as they see it fit. And the capabilities would be bounded by the actual hardware, scale and quality of the data available and the amount of time one willing to spend on training the model.
+**NOTE: as of now this is a small GPT-2-level model.** Do not expect a frontier level capabilities. This is rather a small experiment to show, that continual learning from the single stream of data without catastrophic forgetting is possible. Furthermore it is possible on a modest hardware. Which means that almost everyone could train their own version of the model (or simply continue training this one) exactly as they see it fit. And the capabilities would be bounded by the actual hardware, scale and quality of the data available and the amount of time one willing to spend on training the model.
 
 *The name is a half-joke and not a statement of the current capabilities of the model, but rather the potential and traits it has. Continual single-stream learning and natural size and processing adaptation to the available resources exactly what I myself expect from an AGI to have. It has just a small toy-level memory footprint and hence it is “mini-AGI”.*
 
@@ -12,7 +12,8 @@ It stores its weights as ordinary files on disk and pages them onto the card as 
 
 [History](runs/samples.txt) - here is the samples from the whole training run history so far. You can inspect them yourself to see how the model improved over the course of training/reading the corpus. 
 
-The "final" weights are **not published yet**. The run is still reading its first pass over the corpus, the weights go up once it has been through all of it, which is several weeks away at the current rate. If you would like to play with undertrained weights as they are right now, you can find the most recent (<!-- auto:weights-date -->9 Nov 2026<!-- /auto:weights-date -->) snapshot here: [Volotat/mini-AGI-undertrained](https://huggingface.co/Volotat/mini-AGI-undertrained/tree/main) 
+The fist-pass (<!-- auto:weights-date -->6 Dec 2026<!-- /auto:weights-date -->) is done and weights are **published** here: [Volotat/mini-AGI-undertrained](https://huggingface.co/Volotat/mini-AGI-undertrained/tree/main)  
+The next pass over the new set of data at the planning and preparation stage. 
 
 <!-- auto:run-blocks -->
 <details>
@@ -20,7 +21,7 @@ The "final" weights are **not published yet**. The run is still reading its firs
 
 ![training progress](assets/training_progress.png)
 
-*Every sample round of the run to date: 7,604.5M characters over 5,919 evaluations; held-out from before the [in-flight corrections](memory/corrections.md) is drawn moved onto today's level.*
+*Every sample round of the run to date: 8,056.5M characters over 5,919 evaluations; held-out from before the [in-flight corrections](memory/corrections.md) is drawn moved onto today's level.*
 
 </details>
 
@@ -380,25 +381,25 @@ Held-out is read as whole blocks of 4,096 characters spread evenly over everythi
 There is a second variance underneath these figures. The same configuration run twice lands about 0.014 apart, because the expert dispatch is not deterministic on CUDA. **Treat about 0.03 as the threshold for a real difference**, not the error bar printed beside one score.
 
 <!-- auto:benchmarks -->
-**Where the model is** (7,604.5M characters read, 424 experts; held-out measured on the model as it stands, on 30 blocks of 4,096 characters spread over all of each subject):
+**Where the model is** (8,056.5M characters read, 424 experts; held-out measured on the model as it stands, on 30 blocks of 4,096 characters spread over all of each subject):
 
 | | nats/char | bits/byte |
 |---|---|---|
-| **held-out, all 8 subjects** | **0.5480** ± 0.0113 | **0.7906** |
+| **held-out, all 8 subjects** | **0.5463** ± 0.0112 | **0.7881** |
 | train | 0.5878 | 0.8480 |
 
 **Held-out loss per subject:**
 
 | Subject | nats/char | bits/byte |
 |---|---|---|
-| `chess` | 0.374 | 0.540 |
-| `chat` | 0.439 | 0.633 |
+| `chess` | 0.375 | 0.541 |
+| `chat` | 0.435 | 0.628 |
 | `code` | 0.447 | 0.645 |
-| `stories` | 0.448 | 0.646 |
-| `reasoning` | 0.532 | 0.768 |
-| `arithmetic` | 0.618 | 0.892 |
-| `chat_hermes` | 0.720 | 1.039 |
-| `wikipedia` | 0.806 | 1.163 |
+| `stories` | 0.449 | 0.648 |
+| `reasoning` | 0.531 | 0.766 |
+| `arithmetic` | 0.614 | 0.886 |
+| `chat_hermes` | 0.718 | 1.036 |
+| `wikipedia` | 0.802 | 1.157 |
 <!-- /auto:benchmarks -->
 
 ### enwik9 against published models
@@ -410,15 +411,15 @@ enwik9 is the first billion bytes of English Wikipedia from March 2006, the text
 |---|---|---|---|---|---|---|
 | Llama-3.2-1B | 1.23B | Sep 2024 | 9T tokens (~36 TB) | ~$0.9M | [Tsai, *Revisiting Data Compression with Language Modeling*, Jan 2026](https://arxiv.org/abs/2601.02875) | **0.68** |
 | Chinchilla 1B | 1B | Mar 2022 | ~1.4T tokens (~5.6 TB, est.) | ~$68k (est.) | [Delétang et al., *Language Modeling Is Compression*, Sep 2023](https://arxiv.org/abs/2309.10668) | 0.90 |
+| mini-AGI (best effort)\*\* | 1.34B | 6 Dec 2026 | 8.1 GB | **~$130** | measured | 1.03 |
 | [GPT-2 XL](https://huggingface.co/openai-community/gpt2-xl) | 1.56B | Feb 2019 | 40 GB, passes not published | ~$43k | measured | 1.07 |
-| mini-AGI (best effort)\*\* | 1.34B | 8 Nov 2026 | 4.6 GB | **~$81** | measured | 1.09 |
+| mini-AGI (dynamic evaluation)\* | 1.34B | 5 Dec 2026 | 8.1 GB | **~$130** | measured | 1.10 |
 | [GPT-2 Large](https://huggingface.co/openai-community/gpt2-large) | 0.77B | Feb 2019 | 40 GB, passes not published | ~$21k (est.) | measured | 1.12 |
+| mini-AGI (frozen) | 1.34B | 5 Dec 2026 | 8.1 GB | **~$130** | measured | 1.12 |
 | [GPT-2 Medium](https://huggingface.co/openai-community/gpt2-medium) | 0.35B | Feb 2019 | 40 GB, passes not published | ~$10k (est.) | measured | 1.17 |
-| mini-AGI (dynamic evaluation)\* | 1.34B | 7 Nov 2026 | 4.6 GB | **~$81** | measured | 1.18 |
-| mini-AGI (frozen) | 1.34B | 7 Nov 2026 | 4.6 GB | **~$81** | measured | 1.26 |
 | [GPT-2 Small](https://huggingface.co/openai-community/gpt2) | 0.12B | Feb 2019 | 40 GB, passes not published | ~$3k (est.) | measured | 1.33 |
 
-\* **Learning while it reads**, known as dynamic evaluation: each piece is scored first and then learned from, so no byte is scored by weights that have already seen it. Read frozen, the same weights score 1.26. The learning is done on a copy of the weights, which is thrown away after the measurement, so nothing learned from enwik9 ever reaches the weights the run goes on training, or any later score. For mini-AGI this is simply how it runs: it is a continual learning model, and this is the learning it does in training and in every conversation, on the same code path and at its own rate, which its controller sets as it does in training. The frozen models above would need a separate fine-tuning loop added to be scored this way ([Krause et al., 2017](https://arxiv.org/abs/1709.07432)), so this row is closer to online compressors that learn as they compress, such as NNCP and cmix, than to the frozen rows.
+\* **Learning while it reads**, known as dynamic evaluation: each piece is scored first and then learned from, so no byte is scored by weights that have already seen it. Read frozen, the same weights score 1.12. The learning is done on a copy of the weights, which is thrown away after the measurement, so nothing learned from enwik9 ever reaches the weights the run goes on training, or any later score. For mini-AGI this is simply how it runs: it is a continual learning model, and this is the learning it does in training and in every conversation, on the same code path and at its own rate, which its controller sets as it does in training. The frozen models above would need a separate fine-tuning loop added to be scored this way ([Krause et al., 2017](https://arxiv.org/abs/1709.07432)), so this row is closer to online compressors that learn as they compress, such as NNCP and cmix, than to the frozen rows.
 
 \*\* **Best effort**: the model used exactly as it is used in training and in conversation - every page of the slice, whole, in its native 4,096-byte window, sliding 2,048 characters at a time, learning as it goes on a copy that is thrown away afterwards, as above - every chunk scored before it is learned from, and what it learns carried into everything it reads after. This is its most natural score, but it sees more of each page at once than the 2,048-byte pieces the other mini-AGI rows, GPT-2 and Chinchilla 1B are scored on, so it is not on the same footing as them.
 
@@ -433,16 +434,17 @@ enwik9 is the first billion bytes of English Wikipedia from March 2006, the text
 - Chinchilla 1B: DeepMind has not published how much it was trained on or what that cost, so both are a best-effort estimate, which assumes it read as much as Chinchilla 70B did ([Hoffmann et al.](https://arxiv.org/abs/2203.15556)): 1.4T tokens, about 5.6 TB of text, and 8.4×10<sup>21</sup> FLOPs for 1B parameters - about 21,000 chip-hours of TPU v4 at 40% utilisation, at $3.22 a chip-hour, its price in 2022. For scale, EleutherAI's Pythia-1B took 4,830 A100-hours to read 300B tokens ([Biderman et al.](https://arxiv.org/abs/2304.01373), Table 5), about 22,500 for 1.4T. It may have read less: the Chinchilla paper's compute-optimal amount for 1B parameters is 20.2B tokens (Table 3), which would have cost about 70 times less.
 - GPT-2 XL: [WebText](https://en.wikipedia.org/wiki/GPT-2), 40 GB of text from 8 million web pages; OpenAI has not said how many times it went over it. The cost is Andrej Karpathy's estimate, quoted there: 32 TPU v3 chips for 7 days at about $8 per chip-hour.
 - GPT-2 Large, Medium and Small: the same WebText. Their costs are best-effort estimates: Karpathy's figure for GPT-2 XL scaled by parameter count (0.77B, 0.35B and 0.12B ÷ 1.56B), which assumes the same data and the same hardware.
-- mini-AGI: everything it has read so far, and its 1,001 hours on one RTX 3070 Laptop GPU at $0.081 an hour - the cheapest rental of an RTX 3070 that no other job can interrupt, Vast.ai's on [computeprices.com](https://computeprices.com/providers/vast/gpus/rtx3070) on 17 Oct 2026, for a desktop card faster than this laptop's. Salad Cloud rents one for $0.04, but only in its lowest priority tier, which any better-paying job can take the card from.
+- mini-AGI: everything it has read so far, and its 1,588 hours on one RTX 3070 Laptop GPU at $0.081 an hour - the cheapest rental of an RTX 3070 that no other job can interrupt, Vast.ai's on [computeprices.com](https://computeprices.com/providers/vast/gpus/rtx3070) on 17 Oct 2026, for a desktop card faster than this laptop's. Salad Cloud rents one for $0.04, but only in its lowest priority tier, which any better-paying job can take the card from.
 
 **Bits per byte** - lower is better - is how many bits a model needs, on average, to encode each byte of the text: the total -log<sub>2</sub> of the probabilities it gave the text, divided by the text's length in bytes. The papers report a **compression rate** instead - compressed size ÷ original size - and bits per byte is that rate × 8:
 
 - Llama-3.2-1B: [Tsai](https://arxiv.org/abs/2601.02875), Table 2, row "Llama-3.2-1B", quantization "None", raw compression rate: **0.085**, and 0.085 × 8 = 0.68.
 - Chinchilla 1B: [Delétang et al.](https://arxiv.org/abs/2309.10668), Table 1, row "Chinchilla 1B", column enwik9 under "Raw Compression Rate (%)": **11.3%**, and 0.113 × 8 = 0.90.
 - GPT-2 XL, GPT-2 Large, GPT-2 Medium and GPT-2 Small are measured here the same way as mini-AGI - the GPT-2 paper reports enwik8, not enwik9 - on the same 2,000 pieces of the same slice: each cut back to whole UTF-8 characters at its two ends, tokenized, and started from `<|endoftext|>`, at full precision. Bits per byte is the total -log<sub>2</sub> probability of the tokens ÷ the pieces' bytes, ± 0.005 for GPT-2 XL, 0.005 for GPT-2 Large, 0.005 for GPT-2 Medium, 0.006 for GPT-2 Small.
-- mini-AGI (frozen) is measured directly, the same quantity without running an arithmetic coder: its loss on each byte, converted from nats to bits (÷ ln 2) and averaged, with its weights frozen - it learns nothing from the pieces while they are scored. It is measured the way Chinchilla 1B was - enwik9 cut into pieces of 2,048 bytes, each predicted with no memory of the others - on 2,000 pieces spread over a 50 MB slice of enwik9 that it never trained on (its Wikipedia comes from the same 2006 dump, without these pages), ± 0.005. Llama-3.2-1B was given 2,048 tokens, about 8 KB, at a time.
-- mini-AGI (dynamic evaluation) reads the same 2,000 pieces in the same order, as one stream it goes on learning from: each piece is scored alone, exactly as in the frozen measurement, and then the model takes one optimiser step on it at 2.1×10<sup>-6</sup> - its base rate times the factor its training had come down to, then set by its controller as in training, from a held-out check every 10 minutes - 3 of them, ending at 2.1×10<sup>-6</sup>, with Adam's moments as training left them. Learning is the only difference: read frozen, the same weights score 1.259, and learning took 0.076 ± 0.0026 off - 0.047 over the first quarter of the pieces and 0.090 over the last, so it was still gaining at the end.
-- mini-AGI (best effort) reads whole pages, as it reads anything: every one of the slice's 17,426 pages, in the order the slice holds them, framed as the Wikipedia files it trains on are - one page from `<page>` to `</page>` - each from its top in its 4,096-byte window sliding by 2,048 characters, 49.92M characters in all, every chunk scored first and then learned from at 2.1×10<sup>-6</sup> - its base rate times the factor its training had come down to, then set by its controller as in training, from a held-out check every 10 minutes - 71 of them, ending at 1.6×10<sup>-6</sup>, so what it learns from one page carries into every page after it. Read frozen in the same windows, the same pages score 1.122, and chunk by chunk alone 1.181.
+- mini-AGI (frozen) is measured directly, the same quantity without running an arithmetic coder: its loss on each byte, converted from nats to bits (÷ ln 2) and averaged, with its weights frozen - it learns nothing from the pieces while they are scored. It is measured the way Chinchilla 1B was - enwik9 cut into pieces of 2,048 bytes, each predicted with no memory of the others - on 2,000 pieces spread over a 50 MB slice of enwik9 that it never trained on (its Wikipedia comes from the same 2006 dump, without these pages), ± 0.006. Llama-3.2-1B was given 2,048 tokens, about 8 KB, at a time.
+- mini-AGI (dynamic evaluation) reads the same 2,000 pieces in the same order, as one stream it goes on learning from: each piece is scored alone, exactly as in the frozen measurement, and then the model takes one optimiser step on it at 1.8×10<sup>-6</sup> - its base rate times the factor its training had come down to, then set by its controller as in training, from a held-out check every 30 minutes - 1 of them, ending at 1.8×10<sup>-6</sup>, with Adam's moments as training left them. Learning is the only difference: read frozen, the same weights score 1.122, and learning took 0.018 ± 0.0006 off - 0.010 over the first quarter of the pieces and 0.022 over the last, so it was still gaining at the end.
+- mini-AGI (best effort) reads whole pages, as it reads anything: every one of the slice's 17,426 pages, in the order the slice holds them, framed as the Wikipedia files it trains on are - one page from `<page>` to `</page>` - each from its top in its 4,096-byte window sliding by 2,048 characters, 49.92M characters in all, every chunk scored first and then learned from at 1.8×10<sup>-6</sup> - its base rate times the factor its training had come down to, then set by its controller as in training, from a held-out check every 30 minutes - 21 of them, ending at 1.7×10<sup>-6</sup>, so what it learns from one page carries into every page after it. Read frozen in the same windows, the same pages score 1.059, and chunk by chunk alone 1.110.
+
 </details>
 <!-- /auto:enwik9 -->
 
@@ -459,8 +461,8 @@ PG19 is a set of books from Project Gutenberg published before 1919, gathered by
 | MegaByte-758M+262M | 1.02B | May 2023 | 80 GB of PG19 | ~$1.6k (est.) | 8,192 | [Yu et al., *MEGABYTE*, May 2023](https://arxiv.org/abs/2305.07185) | 1.000 |
 | Transformer-320M | 0.32B | May 2023 | 80 GB of PG19 | ~$1.6k (est.) | 1,024 | [Yu et al., *MEGABYTE*, May 2023](https://arxiv.org/abs/2305.07185) | 1.057 |
 | PerceiverAR-248M | 0.25B | May 2023 | 80 GB of PG19 | ~$1.6k (est.) | 8,192 | [Yu et al., *MEGABYTE*, May 2023](https://arxiv.org/abs/2305.07185) | 1.104 |
-| mini-AGI (best effort)\* | 1.34B | 9 Nov 2026 | 4.6 GB, none of it PG19 | **~$81** | 4,096 | measured | 1.557 |
-| mini-AGI (frozen) | 1.34B | 8 Nov 2026 | 4.6 GB, none of it PG19 | **~$81** | 4,096 | measured | 2.010 |
+| mini-AGI (best effort)\* | 1.34B | 6 Dec 2026 | 8.1 GB, none of it PG19 | **~$130** | 4,096 | measured | 1.530 |
+| mini-AGI (frozen) | 1.34B | 6 Dec 2026 | 8.1 GB, none of it PG19 | **~$130** | 4,096 | measured | 2.084 |
 
 The published models were trained on PG19's own training books, 75 to 80 GB of them, and are scored on more books like those. mini-AGI has never been trained on PG19 and has read no Victorian novels, so for it these books are out of its domain.
 
@@ -475,7 +477,7 @@ The published models were trained on PG19's own training books, 75 to 80 GB of t
 
 - MegaByte-758M+262M, Transformer-320M and PerceiverAR-248M: 80 billion bytes of PG19's training books each ([Yu et al.](https://arxiv.org/abs/2305.07185), §5) - about eight passes over PG19, which is 10.1 GB in all (their Table 1) - on one compute budget the three share. MegaByte runs about 357M parameters a byte - its 262M local model on every byte and its 758M global model once per 8 - so that is 1.7×10<sup>20</sup> FLOPs, about 380 A100-hours.
 - MambaByte-972M: 75 billion bytes when it scored this, of the 150 billion it went on to - 380,000 steps of 48 × 8,192 ([Wang et al.](https://arxiv.org/abs/2401.13660), Appendix C). All 972M of its parameters run on every byte, so that is 4.4×10<sup>20</sup> FLOPs, about 970 A100-hours.
-- mini-AGI: everything it had read when measured, from its own corpus with no PG19 in it, and the hours it had trained for by then on one RTX 3070 Laptop GPU at $0.081 an hour, priced as in the enwik9 table above - the cheapest rental of that card, which no big cloud offers: 1,001 hours for the frozen row and 1,001 hours for the best effort.
+- mini-AGI: everything it had read when measured, from its own corpus with no PG19 in it, and the hours it had trained for by then on one RTX 3070 Laptop GPU at $0.081 an hour, priced as in the enwik9 table above - the cheapest rental of that card, which no big cloud offers: 1,588 hours for the frozen row and 1,588 hours for the best effort.
 
 **Context** is how many bytes each model reads at once: 1,024 for the Transformer, 8,192 for the other published models, and 4,096 for mini-AGI, the window it was built with.
 
@@ -484,7 +486,7 @@ The published models were trained on PG19's own training books, 75 to 80 GB of t
 mini-AGI's two rows are measured here:
 
 - mini-AGI (frozen) is measured by tools/eval_pg19.py over every book of the test split - 100 books, 41,289,001 bytes - in consecutive windows of 4,096 bytes, each read with no memory of the one before and with the weights frozen. Its loss on each byte is converted from nats to bits (÷ ln 2) and pooled by byte: total bits ÷ total bytes.
-- mini-AGI (best effort) is measured by tools/measure_enwik9_adapt.py --natural on all 100 books of the split, in order, 41.29M bytes, learning at 2.1×10<sup>-6</sup> - its base rate times the factor its training had come down to, then set by its controller as in training, from a held-out check every 10 minutes - 55 of them, ending at 1.7×10<sup>-6</sup>. Read frozen in the same windows, the same books score 1.963, and chunk by chunk alone 2.048.
+- mini-AGI (best effort) is measured by tools/measure_enwik9_adapt.py --natural on all 100 books of the split, in order, 41.29M bytes, learning at 1.8×10<sup>-6</sup> - its base rate times the factor its training had come down to, then set by its controller as in training, from a held-out check every 30 minutes - 15 of them, ending at 1.7×10<sup>-6</sup>. Read frozen in the same windows, the same books score 2.053, and chunk by chunk alone 2.091.
 
 </details>
 <!-- /auto:pg19 -->
@@ -499,17 +501,19 @@ mini-AGI's two rows are measured here:
 <!-- auto:scaling -->
 ![Data scaling on PG19 and enwik9](assets/scaling.png)
 
-Everything purple on this chart is **bits-per-byte on the PG19 test split** - one held-out set, so it compares directly: the diamonds are this model, the hollow circles the published byte-level models in the PG19 table above. This model scores **2.010 BPB** over the whole split (100 books, 41,289,001 bytes) at a context of 4,096, against its own mixture's 0.82. PG19 is out of distribution for it: it was trained on a corpus assembled for this project and has read no Victorian novels, so much of that gap is subject matter rather than capability.
+Everything purple on this chart is **bits-per-byte on the PG19 test split** - one held-out set, so it compares directly: the diamonds are this model, the hollow circles the published byte-level models in the PG19 table above. This model scores **2.084 BPB** over the whole split (100 books, 41,289,001 bytes) at a context of 4,096, against its own mixture's 0.79. PG19 is out of distribution for it: it was trained on a corpus assembled for this project and has read no Victorian novels, so much of that gap is subject matter rather than capability.
 
-The green squares are this model on **enwik9**, the set the enwik9 table above compares it with published models on: Wikipedia, which it trains on, though never on these pages. It scores **1.259 BPB** there after 4.58B characters. The dotted line carries it on to one pass of the corpus at the rate enwik9 itself improved at between its 9 measurements (α 0.070), where it reaches **1.21**. The hollow green circle far to the right is Llama-3.2-1B, the only model in that table whose training data is published: 0.68 after about 36 TB - about 7,900 times what this model has read, scored on 2,048 tokens, about 8 KB, at a time. The rest are not drawn, because how much they read was never published.
+The green squares are this model on **enwik9**, the set the enwik9 table above compares it with published models on: Wikipedia, which it trains on, though never on these pages. It scores **1.122 BPB** there after 8.06B characters. The dotted line carries it on to one pass of the corpus at the rate enwik9 itself improved at between its 10 measurements (α 0.120), where it reaches **1.12**. The hollow green circle far to the right is Llama-3.2-1B, the only model in that table whose training data is published: 0.68 after about 36 TB - about 4,500 times what this model has read, scored on 2,048 tokens, about 8 KB, at a time. The rest are not drawn, because how much they read was never published.
 
-The red line is the fitted power law on this model's own held-out, `L ∝ D^-0.161` with R² 0.94 over every point past the warmup - between Kaplan's 0.095 and Chinchilla's 0.28, and it has held for more than a decade of data. How steep it looks depends on where the fit starts, and the band on the chart spans that range.
+The red line is the fitted power law on this model's own held-out, `L ∝ D^-0.159` with R² 0.93 over every point past the warmup - between Kaplan's 0.095 and Chinchilla's 0.28, and it has held for more than a decade of data. How steep it looks depends on where the fit starts, and the band on the chart spans that range.
 
-Read straight off that trend, on this model's own mixture. It has read 7.60B characters so far, in about 63 days of running. The days below assume the pace of the last 4 days of it: 1,671 characters a second on the wall clock, held-out checks and rounds of samples included, because the reading waits for them.
+Read straight off that trend, on this model's own mixture. It has read 8.06B characters so far, in about 66 days of running. The days below assume the pace of the last 3 days of it: 1,660 characters a second on the wall clock, held-out checks and rounds of samples included, because the reading waits for them.
 
-| held-out | total data read | further reading | days from here at ~1,671 char/s |
+<!-- 
+| held-out | total data read | further reading | days from here at ~1,660 char/s |
 |---|---|---|---|
-| **0.78 BPB** | 8.04B | +0.43B | **~3** |
+| **0.79 BPB** | 8.04B | +-0.02B | **-3 hours** |
+-->
 
 The right panel shows which subjects are still moving. chat, code, reasoning, stories are the steep ones; arithmetic and wikipedia have the shallowest slopes.
 <!-- /auto:scaling -->
@@ -693,7 +697,7 @@ Byte level - vocabulary 265: the 256 byte values plus 9 structural markers (`<th
 | paging | 32 experts resident on the card; the rest live on disk |
 
 <!-- auto:params -->
-The parameter count moves, because the pool grows and prunes itself while training. `python3 -m minagi.store weights` prints what it is now. At step 3,713,481:
+The parameter count moves, because the pool grows and prunes itself while training. `python3 -m minagi.store weights` prints what it is now. At step 3,934,185:
 
 ```
 core        8.27M  embeddings, attention, norms, adapter, halting head
