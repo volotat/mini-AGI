@@ -1649,6 +1649,13 @@ def cmd_read(args):
                 pool.now = step          # the clock the expert trial reads
                 plast.tick()
                 did += 1
+                # MPS keeps a freed buffer of every size it has used, and the
+                # exact-size dispatch and halting give most matmuls a row count
+                # of their own, so on unified memory the cache grows until the
+                # machine swaps (16 GB M1: 19 GB, 64 -> 2 char/s). Emptying it
+                # each step held the trainer at 4-7 GB. No-op elsewhere.
+                if device.type == "mps":
+                    torch.mps.empty_cache()
                 if args.sample_every and (
                         time.time() - last_sample >= args.sample_every * 60):
                     # READING SPEED closes here, before the held-out check and
